@@ -18,6 +18,12 @@ and the size that fits becomes the number every real part uses (FIT below).
   I  magnet panels     bezel section (11 × 2.5, 2 bolt holes) and panel section (2.6, lip), 3 pockets each for
                         Ø6 × 1.5 magnets: Ø5.95 / 6.05 / 6.15 × 1.6 deep. Press magnets in (bezel N out, panel S
                         in): the tightest pocket that doesn't crack sets the size; then feel the pull
+  J  rod fits          for Ø3.92 rods: wing bores 3.95/4.00/4.05/4.10 (rod slides through under its own weight,
+                        no rattle) and guide end-wall press holes 3.80/3.85/3.90 (rod presses in by hand and stays)
+  K  pick face + plate  4 magnets on an 18 mm square, two 90 deg ridges in an L; check it seats without rocking
+  L  dock channel       flange slot 2.2/2.3/2.4 for K's 2.0 flange; the tightest that runs free by hand
+
+    python3 hardware/parts/fit_kit.py P        # pen-lifter coupons (J, K, L) only
 """
 import math
 import pathlib
@@ -220,6 +226,101 @@ def coupon_i_panel(length=70.0):
     return p.part
 
 
+# ---------------------------------------------------------------------------
+# Pen lifter (docs/PEN_LIFTER.md): rod fits, pick face + pen plate, dock channel
+# ---------------------------------------------------------------------------
+
+PICK = 32.0                # pick face / pen plate, square
+PICK_MAG = 9.0             # magnet pockets on a 2 x 9 = 18 mm square
+RIDGE_H = 1.5              # 90 deg locating ridges on the pick face; the plate's grooves are cut 0.2 shallower
+FLANGE_T, FLANGE_W = 2.0, 3.0   # pen-plate side flange that slides into the dock channel
+
+
+def coupon_j():
+    """Rod fits for the pen lifter, for Allwin's Ø3.92 rods. Top row: the fixed block's bores, 12 deep: hold the
+    coupon level, drop a rod into each bore, and pick the tightest the rod slides through under its own weight
+    with no rattle. Bottom row: press holes for the carrier and bridge: the tightest a rod presses into by hand and
+    stays."""
+    w, h, t = 58.0, 34.0, 12.0
+    with BuildPart() as p:
+        Box(w, h, t, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        for row, (y, sizes) in enumerate(((8.0, (3.95, 4.00, 4.05, 4.10)), (-8.0, (3.80, 3.85, 3.90)))):
+            for i, d in enumerate(sizes):
+                x = -21 + i * 14 + (7 if row else 0)
+                with Locations((x, y, 0)):
+                    Cylinder(d / 2, t, align=(Align.CENTER, Align.CENTER, Align.MIN), mode=Mode.SUBTRACT)
+                label(p, f"{d:.2f}"[1:], x, y - 5.2, t, 2.2)
+    return p.part
+
+
+def coupon_k_face():
+    """Pick face: 4 magnet pockets (N out) and two 90 deg ridges in an L, one locating each axis. Ridges up."""
+    t = 5.0
+    with BuildPart() as p:
+        Box(PICK, PICK, t, align=(Align.CENTER, Align.CENTER, Align.MAX))
+        for x in (-PICK_MAG, PICK_MAG):
+            for y in (-PICK_MAG, PICK_MAG):
+                with Locations((x, y, -MAG_DEPTH)):
+                    Cylinder(FIT["magnet_pocket"] / 2, MAG_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MIN),
+                             mode=Mode.SUBTRACT)
+        add(_ridge(along_x=True).moved(Pos(0, 13.0, 0)))                # along X at the top: locates Y
+        add(_ridge(along_x=False).moved(Pos(13.0, 0, 0)))               # along Y at the right: locates X
+        label(p, "K face", 0, 0, 0, size=3.0)
+    return p.part
+
+
+def _ridge(along_x, depth=RIDGE_H, length=PICK - 8.0):
+    """A 90 deg prism standing on z = 0, `depth` high."""
+    with BuildPart() as r:
+        with BuildSketch(Plane.YZ if along_x else Plane.XZ):
+            Polygon((-depth, 0), (depth, 0), (0, depth), align=None)
+        extrude(amount=length / 2, both=True)
+    return r.part
+
+
+def coupon_k_plate():
+    """Pen plate's back: grooves 0.2 shallower than the ridges so the flanks seat before the faces touch, magnet
+    pockets (S out). Modelled mating face down at z = 0, mirrored so it lines up with the face, then turned over."""
+    t = 4.0
+    with BuildPart() as p:
+        Box(PICK, PICK, t, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        for x in (-PICK_MAG, PICK_MAG):
+            for y in (-PICK_MAG, PICK_MAG):
+                with Locations((x, y, 0)):
+                    Cylinder(FIT["magnet_pocket"] / 2, MAG_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MIN),
+                             mode=Mode.SUBTRACT)
+        for along_x, pos in ((True, (0, 13.0, -0.2)), (False, (13.0, 0, -0.2))):
+            add(_ridge(along_x, length=PICK + 2.0).moved(Pos(*pos)), mode=Mode.SUBTRACT)
+        for sx in (-1, 1):                                             # side flanges for the dock channel
+            with Locations((sx * (PICK / 2 + FLANGE_W / 2), 0, t - FLANGE_T)):
+                Box(FLANGE_W, PICK, FLANGE_T, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        label(p, "K plate", 0, -4, t, size=3.0)
+    return p.part.rotate(Axis.X, 180)
+
+
+def coupon_l(c):
+    """Dock channel section: a slot FLANGE_T + c wide, FLANGE_W + 0.5 deep, lead-in at the entry end. Slide the
+    K plate's flange in; it should run free by hand and not rock."""
+    w, h, ln = 14.0, 10.0, 34.0
+    slot = FLANGE_T + c
+    with BuildPart() as p:
+        Box(ln, w, h, align=(Align.CENTER, Align.MIN, Align.MIN))
+        with Locations((0, w - (FLANGE_W + 0.5) / 2, h / 2)):
+            Box(ln, FLANGE_W + 0.5, slot, mode=Mode.SUBTRACT)
+        with Locations((ln / 2, w - (FLANGE_W + 0.5) / 2, h / 2)):        # lead-in
+            Box(3.0, FLANGE_W + 0.5, slot + 1.6, mode=Mode.SUBTRACT)
+        label(p, f"L{c:.1f}", -6, 4.0, h, size=3.0)
+    return p.part
+
+
+def build_pen():
+    parts = {"J_rod_fits": coupon_j()}
+    parts["K_pick_face"] = coupon_k_face()
+    parts["K_pen_plate"] = coupon_k_plate()
+    parts.update({f"L_channel_{c:.1f}": coupon_l(c) for c in (0.2, 0.3, 0.4)})
+    return parts
+
+
 def build():
     parts = {"A_screws_inserts_rivnut": coupon_a(), "B_gx16": coupon_b(), "D_led_stop": coupon_d()}
     for i, (cw, ch) in enumerate(((47.0, 27.0), (47.5, 27.5), (48.0, 28.0))):
@@ -237,6 +338,7 @@ def build():
     for d in (6, 9):
         parts[f"H_saddle_{d}mm"] = coupon_h_saddle(d)
     parts.update(build_i())
+    parts.update(build_pen())
     return parts
 
 
@@ -247,7 +349,8 @@ def build_i():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     import sys
-    for name, part in (build_i() if sys.argv[1:] == ["I"] else build()).items():
+    only = {"I": build_i, "P": build_pen}.get(sys.argv[1] if sys.argv[1:] else "", build)
+    for name, part in only().items():
         export_stl(part, str(OUT / f"{name}.stl"))
         bb = part.bounding_box()
         print(f"{name:34s} {bb.size.X:6.1f} x {bb.size.Y:5.1f} x {bb.size.Z:4.1f}  vol {part.volume / 1000:5.2f} cm3")

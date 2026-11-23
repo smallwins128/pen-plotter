@@ -18,7 +18,7 @@ base back lip, front corner tabs) and a folded **lid** (top + back, return lips)
   locating lip 0.3 mm inside the steel opening. GX plates done this way (`hardware/parts/gx_plates.py`). Banana panels
   (already printed): M3 screw + washer + nyloc through Ø3.4 steel holes.
 - Lid fixings: 3 top + 3 back per box, M3 rivnuts set from outside (flange Ø8, measured), lid holes Ø10,
-  M3 screw + **Ø16 penny washer**. Front corner tabs: 2 solid Ø3 rivets each, set cold.
+  M3 button head + **printed Ø15 × Ø3.4 × 2.0 washer** (`hardware/parts/washers.py`; button heads only, pan heads overrun the stack). Front corner tabs: 2 solid Ø3 rivets each, set cold.
 - Stacking: 4 printed **locating feet** under the control box (Ø24 × 6 flange + Ø7.6 peg) drop into
   the power lid: Ø8 front-left locates, 8 × 11 slot front-right, Ø10 at the back. Power box keeps
   rubber feet.
@@ -59,7 +59,7 @@ base back lip, front corner tabs) and a folded **lid** (top + back, return lips)
 
 ## Using the renderer in another chat
 
-Published at https://claude.ai/artifact/DqabBr8QGaitg9eDwsvwex (private; v11). To change it:
+Published at https://claude.ai/artifact/DqabBr8QGaitg9eDwsvwex (private; v29, with a filament colour picker for the printed parts). To change it:
 1. Edit `enclosure.py` (or the inspector's drawing code), run `python3 hardware/sheet/enclosure.py` —
    it rewrites the `GEN` block in the inspector, so the 3D view always matches the cut files.
 2. Republish: from a new chat, publish `hardware/web/enclosure_inspector.html` with
