@@ -78,17 +78,18 @@ SPACER = 3 * 2.0              # three of the printed Ø15 x 2 lid washers (hardw
 LAPTOP = (470.0, 300.0)       # along y, along x
 
 R_BOARD, R_PLATE = 15.0, 10.0
+QS = 24                       # segments per quarter circle (chord error < 0.01 mm on R15)
 
 
 # ------------------------------------------------------------------ 2D helpers
 def rrect(x0, y0, x1, y1, r):
-    return box(x0, y0, x1, y1).buffer(-r, quad_segs=8).buffer(r, quad_segs=8)
+    return box(x0, y0, x1, y1).buffer(-r, quad_segs=QS).buffer(r, quad_segs=QS)
 
 
 def stadium(cx, cy, length, width, along="x"):
     a = (cx - length / 2, cy) if along == "x" else (cx, cy - length / 2)
     b = (cx + length / 2, cy) if along == "x" else (cx, cy + length / 2)
-    return LineString([a, b]).buffer(width / 2, quad_segs=8)
+    return LineString([a, b]).buffer(width / 2, quad_segs=QS)
 
 
 class Part:
@@ -135,7 +136,7 @@ def shelf():
 
 def end_plate():
     out = rrect(END_PLATE_Y[0], END_PLATE_Z[0], END_PLATE_Y[1], END_PLATE_Z[1], R_PLATE)
-    holes = [Point(y, z).buffer(HOLE / 2, quad_segs=8) for k in END_HOLE_Y for y in END_HOLE_Y[k] for z in END_HOLE_Z[k]]
+    holes = [Point(y, z).buffer(HOLE / 2, quad_segs=QS) for k in END_HOLE_Y for y in END_HOLE_Y[k] for z in END_HOLE_Z[k]]
     return Part("end_plate", out, holes, qty=2, label="End plate",
                 place=[("end_plate_left", end_at(-T)), ("end_plate_right", end_at(RAIL_L))])
 
