@@ -59,9 +59,9 @@ BOARD_X = (-STEP, RAIL_L + STEP)
 BOARD_Y = (21.0, 539.0)       # between the rails' inner faces (20, 540), 1 mm each side
 SLOT_L = 20.0                 # screw slots, centre to centre (±10 adjustment)
 SHELF = (MID_X0, RAIL_L, -20.0, 580.0)        # x0, x1, y0, y1: flush with the table end and edges
-END_PLATE_Y = (-20.0, 580.0)  # the full table width
+END_PLATE_Y = RISER_Y         # 300 long, centred on the 560 like the riser (Allwin, 2026-12-03: the full width was too long)
 END_PLATE_Z = (-TABLE_T, RZ0)  # lip down the LINNMON's end edge, up to the 560's top (the board steps over it)
-END_HOLE_Y = {"560": (60.0, 500.0), "riser": (RISER_Y[0] + 30, RISER_Y[1] - 30)}   # 2 per channel, well spaced
+END_HOLE_Y = {k: (RISER_Y[0] + 30, RISER_Y[1] - 30) for k in ("560", "riser")}   # 2 per channel, 240 apart
 END_HOLE_Z = {"560": (END_Z0 + 10, END_Z0 + 30), "riser": (10.0, 30.0)}           # the 2020 channels' centres
 A2, A3 = (594.0, 420.0), (420.0, 297.0)
 
@@ -428,7 +428,7 @@ def main():
     put("ghost", {"linnmon": lay3d["linnmon"]}, lambda n: [0, 0, -40])
 
     rows = "".join(f"<li><b>{p.label}</b> ×{p.qty}: {p.size[0]:.0f} × {p.size[1]:.0f}</li>" for p in parts)
-    summary = dict(title="Etch frame · CAD run 8 (ply boards, 4040 risers)", up="z", q=25,
+    summary = dict(title="Etch frame · CAD run 9 (ply boards, 4040 risers)", up="z", q=25,
         sub=f"Run 6 frame on three 4040 risers + 12 mm ply: base board, cabinet shelf, laptop board, 2 end plates · "
             f"{sum(p.qty for p in parts)} ply parts from the two offcuts",
         size=[RAIL_L, 600.0, round(cab_top() + SPACER + T)],
@@ -442,7 +442,7 @@ def main():
                 "ghost": {"label": "LINNMON", "color": COL["ghost"], "ghost": True}},
         parts=plist, checks=res,
         cards=[
-            {"title": "What changed in run 8", "html": "<ul>"
+            {"title": "What changed since run 7", "html": "<ul>"
              "<li><b>U/L holders and base plates removed.</b> Each 560 now stands on a 300 mm piece of 4040 lying flat (your Ender 3 leftovers): three risers, one under each 560.</li>"
              f"<li><b>Two flat ply end plates</b>, one per table end, {END_PLATE_Y[1] - END_PLATE_Y[0]:.0f} × {END_PLATE_Z[1] - END_PLATE_Z[0]:.0f}. "
              f"Each has 2 well-spaced M5 holes per 2020 channel: 4 into the end 560, 4 into its riser. The plate hangs {TABLE_T:.0f} down the LINNMON's end edge as a lip, so the frame can't slide off either end.</li>"
@@ -454,13 +454,12 @@ def main():
              "<li>End plates: 8 × M5 button head + washer into drop-in T-nuts (4 in the 560's outer channels, 4 in the riser's).</li>"
              "<li>Base board and shelf: M5 pan head + Ø10 washer into T-nuts in the 560s' / rails' top slots.</li>"
              "<li>Laptop board: M3 × 20 button head + printed Ø15 washer, through 3 stacked Ø15 washers into M3 rivnuts in the lid's Ø5 holes.</li>"
-             "<li>The middle 560 and its riser only sit on the table; the rails rest on it. Add an L bracket per rail if it shifts.</li></ul>"},
+             "<li>The middle 560 and its riser only sit on the table; the rails rest on it. A printed L bracket per rail comes later (Allwin).</li></ul>"},
             {"title": "Parts and stock", "html": f"<ul>{rows}</ul>" + nest_svg(parts, nesting) +
              "<p style='color:var(--mute);font-size:12.5px'>Fits as drawn, with Pillar's 25.4 gap and 10 margin. The laptop board uses the strip's full width. Cut files come after you approve the look; the A2 / reach outlines stay out of them.</p>"},
             {"title": "Need your call", "html": "<ol>"
-             f"<li>End plate lip: as deep as the LINNMON top ({TABLE_T:.0f}, a placeholder). Please measure the top, and say if you want it longer or shorter.</li>"
-             "<li>The top row of end-plate holes (the 560's upper channel) sits 7 mm below the plate's top edge, where the board covers it. Keep it, or use only the lower channel?</li>"
-             "<li>Risers 300 long, centred under each 560: is that the length you have?</li></ol><p>Say go and I'll make the DXF/SVG cut files.</p>"},
+             "<li>End plates are now 300 long (centred on the 560, the same as the riser). Anything else before the cut files?</li></ol>"
+             "<p>Settled: LINNMON lip 34, top hole row kept (7 mm under the board-covered edge), 4040 risers 300 long. Say go and I'll make the DXF/SVG cut files.</p>"},
             {"title": "Placeholders", "html": f"<ul><li>Ply 12 thick (offcuts unmeasured); LINNMON top {TABLE_T:.0f}</li>"
              f"<li>Cabinet heights from enclosure.py; rubber feet {CAB_FEET:.0f} assumed; laptop board top ≈ z {cab_top() + SPACER + T:.0f}</li>"
              f"<li>Pen sits {PEN_DX:.0f} ahead of the bar (Y carriage not designed); reach and the A3 box move with it</li>"
