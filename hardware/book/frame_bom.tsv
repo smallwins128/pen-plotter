@@ -1,0 +1,16 @@
+ID	Item	Spec	Qty	Step	Status
+B70	2040 V-slot × 1000	rails; 3DPrintronics #9216	2	F1.4	Have
+B71	2040 V-slot × 560	end crossbars; #9216	2	F1.2	Have
+B72	2040 V-slot × 560 (third)	middle crossbar; #9216 left only ~380	1	F1.3	Source? ⚠
+B73	4040 × 300	risers, Ender 3 leftovers	3	F1.1	To cut (T39)
+B74	12 mm ply parts (CNC)	base board, shelf, laptop board, 2 end plates	5	F1.6-F3.3	Cut files v1; not cut
+B75	M5 × 12 button head	corner brackets into rail slots	16	F1.5	Ordered (30)
+B76	M5 × 20 button head	corner brackets into tapped 560 ends	8	F1.5	Ordered (30)
+B77	M5 T-nut, 20-series	brackets 16 + ply joints 26	42	F1.5-F3.1	30 ordered + 20 in stock
+B78	M5 button head, ply joints	12 ply + washer + T-nut: length unverified	26	F1.6-F3.1	Check ⚠
+B79	M5 washer Ø10	one under every ply screw	26	F1.6-F3.1	22 spare: 4 short
+B80	M3 rivnut	control lid's Ø5 accessory holes	4	F3.3	Have (B29)
+B81	M3 × 20 button head	laptop board; not in the stock set	4	F3.3	Need ⚠
+B82	Rubber feet	power box (cabinet book B24)	4	F3.2	Have
+B83	Drag chain 10 × 15, 1 m	moving cables; route open	2	F4.1	Have
+B61	Rivnut tool	M3 (cabinet book)	1	F0.1	Have

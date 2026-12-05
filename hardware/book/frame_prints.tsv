@@ -1,0 +1,7 @@
+ID	Part	Source	Qty	Step	Status
+P20	Corner bracket (run-6 end plate)	frame.py --print -> print_end_plate.stl	4	F1.5	Not printed (T31/T32)
+P21	Middle-560 L bracket	not designed (T41)	2	F1.3	To design
+P22	Lid washer Ø15 × Ø3.4 × 2	parts/washers.py -> lid_washer.stl	16	F3.3	Not printed
+P14	Stacking feet	cabinet book; not modelled	4	F3.2	To model
+P23	X plate (ACRO outline), PETG	frame.py --print -> print_x_plate.stl	2	F5.1	Pending (T31/T32)
+P24	Y carriage + pen lifter	PEN_LIFTER.md; carriage not designed	1 set	F5.2	Pending (T17/T33)
