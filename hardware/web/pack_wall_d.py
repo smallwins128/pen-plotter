@@ -9,7 +9,8 @@ part into its paintable faces and its edges, and writes int16 triangles (0.25 mm
                                                     # -> hardware/out/harbor/wall_d.json, embedded by build_harbor.py
 
 Placement is from Allwin's words, not measured: Pillar stands where the slotted-angle tower stood (centre
-2240 from wall A, back 20 off wall D), the Etch frame sits on the LINNMON beside it, cabinet end towards Pillar.
+2240 from wall A, back 20 off wall D), the Etch frame sits on the LINNMON beside it,
+turned so the cabinet stack is at the wardrobe end, away from Pillar (Allwin, 2026-12-07).
 """
 import base64
 import json
@@ -97,6 +98,7 @@ def etch():
     def place(t):
         t = t.copy()
         x, y, z = t[..., 0].copy(), t[..., 1].copy(), t[..., 2].copy()
+        x, y = 1000 - x, 560 - y  # turned 180 deg: cabinet stack at the wardrobe end (Allwin, 2026-12-07)
         t[..., 0] = LINNMON["x0"] + x
         t[..., 1] = LINNMON["top"] + z
         t[..., 2] = LINNMON["z0"] + 20 + y  # LINNMON spans y -20..580 in the model
