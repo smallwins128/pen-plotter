@@ -3,13 +3,16 @@
 Sub-pages ship as extra files of one artifact, so each needs its own document
 shell and a link back to its index page.
 
-    python3 build_harbor.py   # writes build/now/ and build/plans/
+    python3 build_harbor.py         # writes build/now/ and build/plans/
+    python3 build_harbor.py now     # only Harbor Now
 
-Pages may embed an STL as "@@STL:name@@" (base64 of hardware/out/harbor/name.stl); run the part's script first.
+Pages may embed an STL as "@@STL:name@@" (base64 of hardware/out/harbor/name.stl) or a JSON file as "@@JSON:name@@"
+(hardware/out/harbor/name.json, e.g. wall_d from pack_wall_d.py); run the part's script first.
 """
 import base64
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOFI = os.path.join(HERE, "lofi")
@@ -24,6 +27,8 @@ SETS = {
 }
 
 for folder, (back, pages) in SETS.items():
+    if len(sys.argv) > 1 and folder not in sys.argv[1:]:
+        continue
     out = os.path.join(HERE, "build", folder)
     os.makedirs(out, exist_ok=True)
     for name in pages:
@@ -34,5 +39,7 @@ for folder, (back, pages) in SETS.items():
             body = body[:i + 6] + "\n" + NAV.format(back=back) + body[i + 6:]
         body = re.sub(r"@@STL:(\w+)@@", lambda m: base64.b64encode(open(
             os.path.join(HERE, "..", "out", "harbor", m.group(1) + ".stl"), "rb").read()).decode(), body)
+        body = re.sub(r"@@JSON:(\w+)@@", lambda m: open(
+            os.path.join(HERE, "..", "out", "harbor", m.group(1) + ".json"), encoding="utf-8").read(), body)
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             f.write(SHELL.format(body=body))
